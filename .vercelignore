@@ -1,0 +1,8 @@
+# Vercel deployment bundle — runtime files only.
+# Docs, tests, and local tooling stay in Git but are not uploaded.
+docs/
+tests/
+playwright.config.ts
+vitest.config.ts
+README.md
+.env.example
