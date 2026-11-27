@@ -162,6 +162,7 @@ models budget **< $0.003/turn**.
 
 | Symptom | Cause | Fix |
 |---|---|---|
+| "Session storage isn’t configured" | Production without Upstash env vars | Add `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`, redeploy |
 | "Session expired" immediately | Redis env missing / memory store reset | Set Upstash env vars; redeploy |
 | Replies feel scripted | No `OPENROUTER_API_KEY` or all free routes 429 | Add key / wait / update model slugs |
 | 500 on action | Redis down | Check `/api/health`; Upstash status |

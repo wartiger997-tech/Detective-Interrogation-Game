@@ -1,7 +1,7 @@
-import { notFound } from "next/navigation";
 import { getCase, toPublicCase } from "@/lib/casebook";
-import { loadSession } from "@/lib/store";
+import { isProduction, isRedisConfigured, loadSession } from "@/lib/store";
 import GameClient from "@/components/game/GameClient";
+import SessionMissing from "@/components/SessionMissing";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,10 +13,25 @@ export default async function PlayPage({
 }) {
   const { sessionId } = await params;
   const state = await loadSession(sessionId);
-  if (!state) notFound();
+
+  if (!state) {
+    return (
+      <SessionMissing
+        production={isProduction()}
+        redisConfigured={isRedisConfigured()}
+      />
+    );
+  }
 
   const c = getCase(state.caseId);
-  if (!c) notFound();
+  if (!c) {
+    return (
+      <SessionMissing
+        production={isProduction()}
+        redisConfigured={isRedisConfigured()}
+      />
+    );
+  }
 
   return (
     <GameClient

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { getCase, toPublicCase } from "@/lib/casebook";
 import { createGame } from "@/lib/engine/reducer";
 import { saveSession } from "@/lib/store";
-import { getStore } from "@/lib/store";
+import { getStore, isProduction, isRedisConfigured } from "@/lib/store";
 import { clientIp, cleanText, rateLimit } from "@/lib/security/rate-limit";
 
 export const runtime = "nodejs";
@@ -18,6 +18,24 @@ const CreateSchema = z.object({
 export async function POST(req: Request) {
   try {
     const ip = clientIp(req);
+
+    // On Vercel, serverless instances do not share memory. Without Redis a
+    // session created here cannot be loaded by the /play render. Fail loudly
+    // with the exact fix instead of creating a dead session.
+    if (isProduction() && !isRedisConfigured()) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: {
+            code: "storage_not_configured",
+            message:
+              "Session storage is not configured. Add UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN in Vercel → Settings → Environment Variables, then redeploy.",
+          },
+        },
+        { status: 503 },
+      );
+    }
+
     const limit = await rateLimit(getStore(), `create:${ip}`, 20, 3600);
     if (!limit.ok) {
       return NextResponse.json(

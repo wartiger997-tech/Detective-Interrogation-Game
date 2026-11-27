@@ -73,4 +73,21 @@ export async function storeHealth(): Promise<boolean> {
   }
 }
 
+export function isProduction(): boolean {
+  return process.env.NODE_ENV === "production";
+}
+
+export function isRedisConfigured(): boolean {
+  return (
+    !!process.env.UPSTASH_REDIS_REST_URL &&
+    !!process.env.UPSTASH_REDIS_REST_TOKEN
+  );
+}
+
+export function storeMode(): "redis" | "memory" {
+  return isRedisConfigured() && process.env.FORCE_MEMORY_STORE !== "true"
+    ? "redis"
+    : "memory";
+}
+
 export type { StorePort };
